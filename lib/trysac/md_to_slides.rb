@@ -1,13 +1,19 @@
 # frozen_string_literal: true
 
-require_relative "md_to_slides/version"
-require_relative "md_to_slides/blank_input_error"
+require_relative "md_to_slides/errors"
 require_relative "md_to_slides/text"
+require_relative "md_to_slides/deck"
 
-# The namespace of the Trysac factory's Ruby libraries.
 module Trysac
-  # Turns a Markdown file into one static HTML slide deck with keyboard control, speaker notes and a
-  # print style, with no network use
+  # Render Markdown documents into static, self-contained HTML slide decks.
   module MdToSlides
+    # Render Markdown to a self-contained HTML slide deck.
+    #
+    # @param markdown [String] the Markdown source
+    # @param options [Hash] :source_dir, :allow_html, :max_input_size, :max_slides and :max_image_size
+    # @return [String] HTML document
+    def self.render(markdown, **)
+      Deck.new(markdown, **).to_html
+    end
   end
 end

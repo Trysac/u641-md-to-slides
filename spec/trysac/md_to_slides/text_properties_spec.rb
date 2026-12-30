@@ -2,35 +2,57 @@
 
 require "spec_helper"
 
-# Property specs: invariants checked on inputs generated from a fixed seed, so every run checks the same cases.
-RSpec.describe "Text.normalize properties" do
-  let(:text) { Trysac::MdToSlides::Text }
-  let(:inputs) do
-    alphabet = [*"a".."z", *"A".."Z", *"0".."9", " ", "\t", "\n", "-", "_", "é", "Ä"]
-    Array.new(200) do |index|
-      random = Random.new(index)
-      core = Array.new(random.rand(1..12)) { alphabet[random.rand(alphabet.size)] }.join
-      "#{" " * random.rand(3)}x#{core}#{"\t" * random.rand(3)}"
+RSpec.describe Trysac::MdToSlides::Text do
+  describe ".split_slides property: fence state is respected" do
+    def generate_markdown(rng)
+      lines = []
+      fence = nil
+      20.times do
+        fence, line = next_token(rng, fence)
+        lines << line
+      end
+      lines << (fence * 3) if fence
+      lines.join("\n")
     end
-  end
 
-  it "is idempotent" do
-    inputs.each do |input|
-      once = text.normalize(input)
-      expect(text.normalize(once)).to eq(once)
+    def next_token(rng, fence)
+      if fence.nil? && rng.rand < 0.1
+        marker = rng.rand < 0.5 ? "`" : "~"
+        [marker, "#{marker * 3} lang"]
+      elsif fence && rng.rand < 0.3
+        [nil, fence * 3]
+      else
+        [fence, rng.rand < 0.2 ? "---" : "line #{rng.rand(100)}"]
+      end
     end
-  end
 
-  it "leaves no surrounding whitespace" do
-    inputs.each do |input|
-      result = text.normalize(input)
-      expect(result).to eq(result.strip)
+    def count_outside_separators(lines)
+      separators = 0
+      fence = nil
+      lines.each do |line|
+        fence, delta = separator_step(line, fence)
+        separators += delta
+      end
+      separators
     end
-  end
 
-  it "has no ASCII upper-case letters" do
-    inputs.each do |input|
-      expect(text.normalize(input)).not_to match(/[A-Z]/)
+    def separator_step(line, fence)
+      return [nil, 0] if fence && line.start_with?(fence * 3)
+      return [fence, 0] if fence
+
+      match = line.match(/^\s{0,3}(`{3,}|~{3,})/)
+      return [match[1][0], 0] if match
+
+      [nil, line.match?(/^\s*---\s*$/) ? 1 : 0]
+    end
+
+    it "never splits inside an open fence regardless of content" do
+      rng = Random.new(12_345)
+      100.times do
+        markdown = generate_markdown(rng)
+        result = described_class.split_slides(markdown)
+        expect(result.size).to eq(count_outside_separators(markdown.lines) + 1)
+      end
     end
   end
 end

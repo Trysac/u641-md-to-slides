@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added: `MdToSlides.render` converts Markdown to a self-contained HTML slide deck with speaker notes, keyboard navigation, print styles, and local image embedding.
 - Initial project structure from the factory utility template.

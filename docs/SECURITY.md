@@ -1,27 +1,22 @@
-# Security notes
+# Security
 
-## Threat model
+This library produces static HTML slide decks. Threat model:
 
-The gem `u641-md-to-slides` is a pure library without I/O. The main risks are:
+## Defended
 
-- **Supply chain**: a compromised gem or CI action. Mitigation: standard library only, every gem
-  pinned by the committed `Gemfile.lock` (frozen installs), bundler-audit (the Ruby Advisory
-  Database) and OSV-Scanner over `Gemfile.lock` in the gates, Dependabot weekly updates, actions
-  pinned by commit SHA, minimal workflow permissions, MFA required to publish
-  (`rubygems_mfa_required`).
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files and RubyGems credentials are never committed.
-- **Insecure code**: code evaluation, command injection, object injection through `Marshal.load`
-  or unsafe YAML, method dispatch chosen by input (`send`), disabled TLS verification.
-  Mitigation: RuboCop's Security and Lint cops and the factory's Semgrep rules
-  (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and raise
-  explicit, documented errors; never deserialize untrusted data with `Marshal`; never build a
-  shell command line from data.
+- **Untrusted Markdown input**: input size is limited to 1 MB, slide count to 100, and image size to 5 MB per image.
+- **Raw HTML injection**: raw HTML is escaped by default. `allow_html: true` disables this and must be used only with trusted input.
+- **Attributes**: without `allow_html`, elements keep only `href`, `src`, `alt`, `title` and `class`; kramdown's attribute and option syntax is off.
+- **Unsafe links**: a link keeps its `href` only when it is relative or uses `http`, `https`, `mailto` or `tel`. Entities, spaces and control characters are decoded before the check.
+- **Path traversal**: local images must resolve within `source_dir`; paths outside are rejected and raise `Trysac::MdToSlides::MissingAsset`.
+- **External resources**: external images are refused. With `allow_html: true`, so are external `src`, `srcset`, `poster`, `data`, `<link>`, `@import` and style `url(...)` addresses.
+- **Deterministic output**: the same input and options produce identical bytes.
 
-## Publishing
+## Not defended
 
-Releases are git tags; publishing on RubyGems needs an account with MFA, whose credentials are
-never stored in the repository.
+- `allow_html: true` embeds raw HTML from the input; the library does not sanitize it. Scripts in it run, and they can load anything; CSS `url(...)` values are not checked.
+- The library does not provide a content security policy, authentication, a server, or network isolation beyond omitting generated external references.
+- Local image files are read from `source_dir`; the library does not inspect their contents beyond embedding them as data.
+- Inputs over the size, slide-count, or image-size limits are rejected by the documented limits.
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+Report security issues through the project's issue tracker.
