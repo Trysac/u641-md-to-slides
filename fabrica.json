@@ -1,0 +1,1 @@
+{"lang": "ruby", "package": "u641-md-to-slides", "commands": {"install": [["bundle", "install"]], "check": [["ruby", "scripts/check.rb"]]}}
