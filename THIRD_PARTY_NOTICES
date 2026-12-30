@@ -1,0 +1,24 @@
+Third-party notices of u641-md-to-slides
+
+This software uses the packages below. Each one keeps its own license.
+
+================================================================================
+kramdown 2.6.1 (gem)
+License: MIT
+Source: https://rubygems.org/gems/kramdown/versions/2.6.1
+
+The license text was not found in the installed package.
+
+================================================================================
+rake 13.4.2 (gem)
+License: MIT
+Source: https://rubygems.org/gems/rake/versions/13.4.2
+
+The license text was not found in the installed package.
+
+================================================================================
+rexml 3.5.3 (gem)
+License: BSD-2-Clause
+Source: https://rubygems.org/gems/rexml/versions/3.5.3
+
+The license text was not found in the installed package.

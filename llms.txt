@@ -1,7 +1,7 @@
 # md-to-slides
 
-> Turns a Markdown file into one static HTML slide deck with keyboard control, speaker notes and a print style, with no network use Gem `u641-md-to-slides`, module `Trysac::MdToSlides`, MIT licensed, Ruby >= 4.0,
-> standard library only.
+> Turns a Markdown file into one static HTML slide deck with keyboard control, speaker notes and a print style, with no network use. Gem `u641-md-to-slides`, module `Trysac::MdToSlides`, MIT licensed, Ruby >= 4.0,
+> one runtime dependency: kramdown.
 
 ## Docs
 
